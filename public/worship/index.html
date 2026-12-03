@@ -732,6 +732,7 @@
   var GAP_MIN = 20;
   // 넘길 때 다음 노래 시작 몇 초 전에 착지할지 (반주 끝자락이 살짝 들려 자연스럽게 이어짐)
   var GAP_LEAD = 2;
+  var START_LEAD = 1;  // 전체 듣기 · 흐름 줄을 누를 때 적힌 시각보다 이만큼 앞에서 재생
 
   // 지금 시각 t가 공백이면 { target: 다음 항목 시작(없으면 null = 곡 끝), remaining: 남은 초 }
   function gapAt(song, t) {
@@ -812,8 +813,9 @@
     var song = songs[state.songIdx];
     if (!song.sections.length) return;
     var items = flowItems(song);
+    // 흐름 시각은 AI가 빠듯하게 따는 경우가 많아 START_LEAD초 앞에서 시작 (첫 음 잘림 방지)
     var start = items.length
-      ? items[typeof fromIdx === "number" ? fromIdx : 0].start
+      ? Math.max(0, items[typeof fromIdx === "number" ? fromIdx : 0].start - START_LEAD)
       : song.sections[byStart(song)[0]].start;
     var end = flowEnd(song);
     var wasFull = state.full;
