@@ -727,7 +727,10 @@
   // ---- 노래 사이 공백(간주 · 기도 · 멘트) ----
   // 전체 듣기에서 흐름 항목 사이 빈 시간이 GAP_MIN초보다 길면
   // 전체 곡 반복 듣기는 자동으로 건너뛰고, 한 곡 전체 듣기는 "건너뛰기" 버튼을 보여 줌
-  var GAP_MIN = 3;
+  // 1~10초 틈(숨, 연결 마디, 짧은 간주)은 그대로 흐르고, 긴 간주 · 악기 솔로 · 기도만 넘어감
+  var GAP_MIN = 20;
+  // 넘길 때 다음 노래 시작 몇 초 전에 착지할지 (반주 끝자락이 살짝 들려 자연스럽게 이어짐)
+  var GAP_LEAD = 2;
 
   // 지금 시각 t가 공백이면 { target: 다음 항목 시작(없으면 null = 곡 끝), remaining: 남은 초 }
   function gapAt(song, t) {
@@ -752,8 +755,9 @@
     showSkip(false);
     if (!g) return;
     if (g.target == null) { onSegmentEnd(); return; }  // 마지막 노래 뒤 공백 → 곡 끝으로
-    player.seekTo(g.target, true);
-    markPlaying(g.target);
+    var to = Math.max(0, g.target - GAP_LEAD);
+    player.seekTo(to, true);
+    markPlaying(to);
   }
 
   $("skipBtn").addEventListener("click", skipGap);
