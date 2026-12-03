@@ -478,6 +478,7 @@
     pending = null;
     pendingCue = null;
     if (playerReady) player.pauseVideo();
+    restoreVolume();
     state.songIdx = 0;
     state.secIdx = -1;
     state.full = false;
@@ -748,6 +749,23 @@
 
   function showSkip(on) { $("skipBtn").hidden = !on; }
 
+  // ---- 끝 페이드아웃: 전체 듣기가 "끝"에 닿기 FADE_SEC초 전부터 소리를 서서히 줄임 ----
+  var FADE_SEC = 2.5;
+  var fadeBase = null;  // 페이드 시작 전 음량 (페이드 중이 아니면 null)
+
+  function fadeTo(remaining) {
+    if (typeof player.setVolume !== "function") return;
+    if (fadeBase == null) fadeBase = typeof player.getVolume === "function" ? player.getVolume() : 100;
+    var ratio = Math.max(0, Math.min(1, remaining / FADE_SEC));
+    player.setVolume(Math.round(fadeBase * ratio));
+  }
+
+  function restoreVolume() {
+    if (fadeBase == null) return;
+    if (playerReady && typeof player.setVolume === "function") player.setVolume(fadeBase);
+    fadeBase = null;
+  }
+
   function skipGap() {
     if (!playerReady || !state.full || state.ended) return;
     var song = songs[state.songIdx];
@@ -765,6 +783,7 @@
   // ---- 재생 ----
   function load(req) {
     showSkip(false);
+    restoreVolume();
     if (apiFailed) { showApiFailed(); return; }
     hideNotice();
     pendingCue = null;
@@ -823,6 +842,7 @@
       state.ended = true;
       pending = null;
       if (playerReady) player.stopVideo();
+      restoreVolume();
       setStatus("");
       return;
     }
@@ -872,6 +892,7 @@
     state.ended = true;
     showSkip(false);
     if (playerReady) player.pauseVideo();
+    restoreVolume();
     if (state.full) {
       if (state.loop) {
         state.loopFails = 0;
@@ -940,6 +961,8 @@
       var song = songs[state.songIdx];
       var end = flowEnd(song);
       if (end != null && t >= end - 0.2) { onSegmentEnd(); return; }
+      if (end != null && end - t <= FADE_SEC) fadeTo(end - t);
+      else restoreVolume();  // 페이드 중에 앞으로 되감은 경우
       markPlaying(t);
       var g = gapAt(song, t);
       var longGap = !!g && g.remaining > GAP_MIN;
@@ -1040,6 +1063,7 @@
     pending = null;
     pendingCue = null;
     if (playerReady) player.pauseVideo();
+    restoreVolume();
     state.secIdx = -1;
     state.full = false;
     state.ended = true;
