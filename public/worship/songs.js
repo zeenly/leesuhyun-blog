@@ -1506,7 +1506,7 @@ const SONGS = [
       { start: 227, end: 264, name: "후렴" }, // 3:47~4:24
       { start: 265, end: 282, name: "1절" }, // 4:25~4:42
       { start: 285, end: 305, name: "1절" }, // 4:45~5:05
-      { start: 305, name: "끝" }, // 5:05
+      { start: 312, name: "끝" }, // 5:12
     ],
     sections: [
       {
@@ -1550,7 +1550,7 @@ const SONGS = [
       { start: 236, end: 265, name: "후렴" }, // 3:56~4:25
       { start: 267, end: 295, name: "후렴" }, // 4:27~4:55
       { start: 297, end: 325, name: "후렴" }, // 4:57~5:25
-      { start: 325, name: "끝" }, // 5:25
+      { start: 330, name: "끝" }, // 5:30
     ],
     sections: [
       {
